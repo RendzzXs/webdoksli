@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060911">
+<title>RENClouds Pusat Komando V4.2</title>
+
+<style>
+:root{
+ --bg:#060911;
+ --surface:#0e1626;
+ --surface2:#131e33;
+ --surface3:#192742;
+ --line:rgba(255,255,255,.08);
+ --text:#edf5ff;
+ --muted:#8699b5;
+ --cyan:#22d3ee;
+ --blue:#3985ff;
+ --purple:#9b75ff;
+ --green:#36d399;
+ --red:#fb7185;
+ --orange:#fbbf24;
+}
+*{box-sizing:border-box}
+html,body{
+ scrollbar-color:#263552 #060911;
+ scrollbar-width:thin;
+}
+body{
+ margin:0;color:var(--text);
+ background:
+ radial-gradient(ellipse at 85% 0%,#152d52 0,transparent 40%),
+ radial-gradient(ellipse at 0% 100%,#211847 0,transparent 40%),
+ var(--bg);
+ font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:#060911}
+::-webkit-scrollbar-thumb{background:#23324d;border-radius:10px}
+::-webkit-scrollbar-thumb:hover{background:#32476b}
+
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+
+/* Gaya global ikon SVG */
+.svg-ico{
+ width:18px;height:18px;display:inline-block;
+ vertical-align:middle;flex-shrink:0;
+ stroke:currentColor;fill:none;stroke-width:1.9;
+ stroke-linecap:round;stroke-linejoin:round;
+}
+.svg-ico.sm{width:14px;height:14px}
+.svg-ico.lg{width:22px;height:22px}
+.svg-ico.xl{width:64px;height:64px;stroke-width:1.4}
+
+.app{min-height:100vh}
+.sidebar{
+ position:fixed;inset:0 auto 0 0;width:260px;
+ background:rgba(7,11,21,.95);
+ border-right:1px solid var(--line);
+ backdrop-filter:blur(24px);
+ -webkit-backdrop-filter:blur(24px);
+ z-index:20;overflow-y:auto;
+ padding:22px 15px;
+ transition:.25s;
+}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px;margin-bottom:26px}
+.logo{
+ width:43px;height:43px;border-radius:14px;
+ display:grid;place-items:center;font-weight:900;font-size:19px;color:#fff;
+ background:linear-gradient(135deg,var(--cyan),var(--blue),var(--purple));
+ box-shadow:0 0 28px #3985ff55;
+}
+.brand strong{font-size:14px;letter-spacing:.8px}
+.brand small{display:block;color:var(--muted);font-size:9px;margin-top:4px;letter-spacing:.6px}
+.nav-label{
+ color:#657794;font-size:9px;letter-spacing:1.8px;
+ padding:17px 12px 7px;font-weight:800;
+}
+.nav button{
+ width:100%;border:0;background:transparent;color:var(--muted);
+ display:flex;align-items:center;gap:11px;padding:11px 12px;
+ border-radius:11px;margin:3px 0;text-align:left;font-size:12px;
+ transition:.2s;
+}
+.nav button:hover,.nav button.active{
+ background:linear-gradient(90deg,#1a4265b8,#282e5b77);
+ color:#fff;
+}
+.nav button.active{
+ box-shadow:inset 3px 0 var(--cyan);
+}
+.nav button.active .nav-icon{color:var(--cyan)}
+.nav-icon{
+ width:20px;height:20px;display:inline-flex;
+ align-items:center;justify-content:center;flex-shrink:0;
+}
+.sidebar-footer{
+ margin:24px 5px 0;padding:13px;border:1px solid var(--line);
+ border-radius:13px;color:var(--muted);font-size:10px;
+ background:rgba(255,255,255,.02);
+}
+.sidebar-footer p{margin:8px 0 3px;color:#dce8f8;font-weight:600}
+.main{margin-left:260px;padding:24px 27px 40px;min-height:100vh}
+
+/* Topbar dark glass */
+.topbar{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:15px;margin-bottom:22px;
+ padding:14px 18px;border-radius:16px;
+ background:rgba(14,22,38,.78);
+ border:1px solid var(--line);
+ backdrop-filter:blur(16px);
+ -webkit-backdrop-filter:blur(16px);
+}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.topbar h1{font-size:21px;margin:0}
+.topbar p{color:var(--muted);font-size:11px;margin:4px 0 0}
+.top-actions{display:flex;align-items:center;gap:9px}
+.pill{
+ display:inline-flex;align-items:center;gap:6px;
+ border:1px solid var(--line);border-radius:10px;
+ padding:8px 11px;background:#ffffff07;
+ font-size:10px;color:#b8c7dc;font-weight:600;
+}
+.dot-live{
+ width:7px;height:7px;border-radius:50%;
+ background:var(--green);box-shadow:0 0 8px var(--green);
+}
+.avatar{
+ width:38px;height:38px;display:grid;place-items:center;
+ border-radius:12px;background:linear-gradient(135deg,#1d4e78,#4a397d);
+ font-weight:800;font-size:12px;border:1px solid rgba(255,255,255,.12);
+}
+.mobile-menu{display:none}
+.page{display:none;animation:fade .22s ease}
+.page.active{display:block}
+@keyframes fade{
+ from{opacity:0;transform:translateY(7px)}
+ to{opacity:1;transform:translateY(0)}
+}
+.hero{
+ padding:27px;border-radius:20px;
+ border:1px solid #3985ff44;
+ background:linear-gradient(110deg,#122947,#121831 65%,#221940);
+ display:flex;align-items:center;justify-content:space-between;
+ gap:15px;margin-bottom:18px;
+}
+.eyebrow{font-size:9px;letter-spacing:2px;color:var(--cyan);font-weight:800}
+.hero h2{font-size:26px;margin:9px 0}
+.hero p{font-size:12px;color:#a9bad3;margin:0}
+.hero-mark{color:var(--cyan);opacity:.28}
+
+.btn{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ border:1px solid var(--line);background:#ffffff0a;
+ color:var(--text);border-radius:9px;padding:10px 13px;
+ font-size:11px;font-weight:500;transition:.2s;
+}
+.btn:hover{filter:brightness(1.25);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(120deg,#087fba,#465ee8);border:0;color:#fff}
+.btn.danger{color:var(--red);border-color:#fb718538;background:#fb718510}
+.btn.success{color:var(--green);border-color:#36d39938;background:#36d39910}
+.btn.warning{color:var(--orange);border-color:#fbbf2438;background:#fbbf2410}
+
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.card{
+ background:linear-gradient(145deg,#121c2ff0,#0c1322f5);
+ border:1px solid var(--line);border-radius:15px;padding:17px;
+ box-shadow:0 12px 35px #0003;
+ min-width:0;
+}
+.stat-top{display:flex;justify-content:space-between;align-items:center}
+.stat-name{font-size:11px;color:var(--muted)}
+.stat-icon{
+ width:38px;height:38px;border-radius:12px;
+ display:grid;place-items:center;background:#22d3ee14;
+ border:1px solid #22d3ee28;
+ color:var(--cyan);
+}
+.stat-value{font-size:26px;font-weight:800;margin:14px 0 3px}
+.stat-foot{font-size:10px;color:var(--muted)}
+.section{margin-top:21px}
+.section-head{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:12px;margin-bottom:13px;flex-wrap:wrap;
+}
+.section-head h3{font-size:14px;margin:0}
+.section-head p{font-size:10px;color:var(--muted);margin:5px 0 0}
+.monitor-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.monitor-value{font-size:23px;font-weight:800;margin:12px 0}
+
+/* Progress bar */
+.bar{
+ height:9px;background:#0a101d;border:1px solid rgba(255,255,255,.06);
+ border-radius:999px;overflow:hidden;padding:1px;
+}
+.bar span{
+ display:block;height:100%;width:30%;border-radius:999px;
+ background:linear-gradient(90deg,var(--cyan),var(--blue));
+ box-shadow:0 0 12px rgba(34,211,238,.45);
+ transition:width .45s cubic-bezier(.4,0,.2,1);
+}
+.bar.purple span{
+ background:linear-gradient(90deg,var(--purple),#536bff);
+ box-shadow:0 0 12px rgba(155,117,255,.45);
+}
+.bar.orange span{
+ background:linear-gradient(90deg,var(--orange),#f97316);
+ box-shadow:0 0 12px rgba(251,191,36,.45);
+}
+
+.status{
+ display:inline-flex;align-items:center;gap:6px;
+ padding:5px 9px;border-radius:20px;font-size:9px;font-weight:600;
+ background:#36d39918;color:var(--green);border:1px solid #36d3992e;
+}
+.status-dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.status.warn{background:#fbbf2418;color:var(--orange);border-color:#fbbf242e}
+.status.off{background:#fb718518;color:var(--red);border-color:#fb71852e}
+.status.blue{background:#3985ff18;color:#7db0ff;border-color:#3985ff2e}
+
+.table-card{padding:0;overflow:hidden}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:11px}
+th{
+ text-align:left;color:#8295b0;font-weight:600;
+ background:#ffffff05;
+}
+th,td{padding:14px 15px;border-bottom:1px solid var(--line)}
+td{color:#dce8f8}
+tr:last-child td{border-bottom:0}
+.actions{display:flex;gap:6px;align-items:center}
+.actions .btn{padding:7px 9px;font-size:10px}
+.search-wrap{position:relative;display:inline-flex;align-items:center}
+.search-wrap .svg-ico{
+ position:absolute;left:11px;color:var(--muted);pointer-events:none;
+}
+.search,.field,select,textarea{
+ background:#ffffff08;border:1px solid var(--line);
+ border-radius:9px;color:var(--text);padding:10px 12px;
+ outline:none;width:100%;font-size:11px;
+}
+.search{width:210px;padding-left:34px}
+select option{background:#0e1626;color:#fff}
+textarea{resize:vertical;min-height:105px}
+.field:focus,.search:focus,textarea:focus,select:focus{border-color:var(--cyan)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-group label{display:block;font-size:10px;color:var(--muted);margin-bottom:7px}
+.log{
+ display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+ padding:13px 0;border-bottom:1px solid var(--line);font-size:11px;
+}
+.log-main{display:flex;align-items:flex-start;gap:12px}
+.log:last-child{border:0}
+.log-dot{
+ width:8px;height:8px;border-radius:50%;
+ background:var(--cyan);box-shadow:0 0 8px var(--cyan);
+ margin-top:4px;flex-shrink:0;
+}
+.log small{display:block;color:var(--muted);margin-top:5px}
+.empty{text-align:center;padding:28px;color:var(--muted);font-size:11px}
+.notice{
+ display:flex;align-items:flex-start;gap:10px;
+ padding:12px 14px;border-radius:11px;
+ background:#3985ff12;border:1px solid #3985ff33;
+ color:#a9caff;font-size:10px;line-height:1.7;
+}
+.notice.warn{background:#fbbf2410;border-color:#fbbf2433;color:#fbdc91}
+.module-row{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:12px;padding:14px 0;border-bottom:1px solid var(--line);
+}
+.module-row:last-child{border:0}
+.module-row strong{font-size:11px}
+.module-row small{display:block;color:var(--muted);font-size:9px;margin-top:5px}
+.switch{accent-color:var(--cyan);width:17px;height:17px;cursor:pointer}
+.btn-group{display:flex;flex-wrap:wrap;gap:8px}
+.modal-backdrop{
+ display:none;position:fixed;inset:0;background:#000b;
+ z-index:50;align-items:center;justify-content:center;padding:15px;
+ backdrop-filter:blur(6px);
+}
+.modal-backdrop.show{display:flex}
+.modal{
+ width:min(450px,100%);padding:21px;border-radius:17px;
+ background:#0f182a;border:1px solid var(--line);
+ box-shadow:0 20px 80px #000a;
+}
+.modal h3{margin:0 0 8px;font-size:16px}
+.modal p{font-size:11px;color:var(--muted);line-height:1.7}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.toast{
+ position:fixed;right:20px;bottom:20px;z-index:80;
+ display:none;align-items:center;gap:9px;
+ background:#101c33;border:1px solid #22d3ee55;
+ padding:13px 17px;border-radius:12px;font-size:11px;
+ box-shadow:0 10px 35px #0008;
+}
+.toast.show{display:flex;animation:fade .2s}
+.owner-only{display:flex}
+
+@media(max-width:1000px){
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .main{padding:18px}
+}
+@media(max-width:650px){
+ .sidebar{transform:translateX(-100%)}
+ .sidebar.open{transform:translateX(0)}
+ .main{margin:0;padding:14px}
+ .topbar{padding:12px 14px}
+ .mobile-menu{display:inline-flex;padding:8px 10px}
+ .topbar h1{font-size:17px}
+ .top-actions .pill{display:none}
+ .hero{padding:19px}
+ .hero h2{font-size:21px}
+ .hero-mark{display:none}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .card{padding:13px}
+ .stat-value{font-size:22px}
+ .monitor-grid{grid-template-columns:1fr}
+ .search{width:165px}
+ .form-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<aside class="sidebar" id="sidebar">
+ <div class="brand">
+  <div class="logo">R</div>
+  <div><strong>RENClouds</strong><small>PUSAT KOMANDO V4.2</small></div>
+ </div>
+
+ <div class="nav">
+  <div class="nav-label">MENU UTAMA</div>
+  <button class="active" data-page="dashboard">
+   <span class="nav-icon"><svg class="svg-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></span>
+   Dasbor
+  </button>
+  <button data-page="monitor">
+   <span class="nav-icon"><svg class="svg-ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+   Monitor Sistem
+  </button>
+  <button data-page="activity">
+   <span class="nav-icon"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg></span>
+   Pusat Aktivitas
+  </button>
+
+  <div class="nav-label">MANAJEMEN</div>
+  <button data-page="servers">
+   <span class="nav-icon"><svg class="svg-ico" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/></svg></span>
+   Manajer Server
+  </button>
+  <button data-page="users">
+   <span class="nav-icon"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+   Manajer Pengguna
+  </button>
+  <button data-page="announcements">
+   <span class="nav-icon"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span>
+   Pengumuman
+  </button>
+
+  <div class="nav-label owner-only">KONTROL PEMILIK</div>
+  <button data-page="owner" class="owner-only">
+   <span class="nav-icon"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M2 18l2-11 5 4 3-6 3 6 5-4 2 11H2z"/><line x1="4" y1="21" x2="20" y2="21"/></svg></span>
+   Konsol Pemilik
+  </button>
+  <button data-page="protection" class="owner-only">
+   <span class="nav-icon"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 9.5-8 10-4.5-.5-8-5-8-10V6l8-4z"/><polyline points="9 12 11 14 15 10"/></svg></span>
+   Pusat Anti-Retas
+  </button>
+  <button data-page="permissions" class="owner-only">
+   <span class="nav-icon"><svg class="svg-ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+   Kontrol Akses
+  </button>
+  <button data-page="audit" class="owner-only">
+   <span class="nav-icon"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></span>
+   Log Audit
+  </button>
+
+  <div class="nav-label">SISTEM</div>
+  <button data-page="settings">
+   <span class="nav-icon"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+   Pengaturan
+  </button>
+ </div>
+
+ <div class="sidebar-footer">
+  <span class="status"><span class="status-dot"></span> Sistem Aktif</span>
+  <p>RENClouds V4.2</p>
+  <small>Edisi Pemilik · Panel Utama</small>
+ </div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+ <div class="topbar-left">
+  <button class="btn mobile-menu" id="menu" aria-label="Buka menu">
+   <svg class="svg-ico" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <div>
+   <h1 id="page-title">Dasbor</h1>
+   <p>Administrasi infrastruktur RENClouds.</p>
+  </div>
+ </div>
+ <div class="top-actions">
+  <span class="pill"><span class="dot-live"></span> ONLINE</span>
+  <span class="pill">V4.2</span>
+  <div class="avatar" id="avatar">PM</div>
+ </div>
+</header>
+
+<!-- DASBOR -->
+<section class="page active" id="dashboard">
+ <div class="hero">
+  <div>
+   <div class="eyebrow">RENClouds / EDISI PEMILIK</div>
+   <h2>Pusat Komando</h2>
+   <p>Satu ruang kerja. Ringkasan infrastruktur lengkap.</p>
+   <br>
+   <button class="btn primary" onclick="showPage('monitor')">
+    Jelajahi Sistem
+    <svg class="svg-ico sm" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+   </button>
+  </div>
+  <div class="hero-mark">
+   <svg class="svg-ico xl" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+  </div>
+ </div>
+
+ <div class="grid">
+  <div class="card">
+   <div class="stat-top"><span class="stat-name">Total Pengguna</span><span class="stat-icon"><svg class="svg-ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span></div>
+   <div class="stat-value" id="total-users">3</div>
+   <div class="stat-foot">Terdaftar</div>
+  </div>
+  <div class="card">
+   <div class="stat-top"><span class="stat-name">Total Server</span><span class="stat-icon"><svg class="svg-ico" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/></svg></span></div>
+   <div class="stat-value" id="total-servers">4</div>
+   <div class="stat-foot">Instans aktif &amp; terdaftar</div>
+  </div>
+  <div class="card">
+   <div class="stat-top"><span class="stat-name">Node Aktif</span><span class="stat-icon"><svg class="svg-ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="2" x2="9" y2="4"/><line x1="15" y1="2" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="22"/><line x1="15" y1="20" x2="15" y2="22"/></svg></span></div>
+   <div class="stat-value">03</div>
+   <div class="stat-foot">Online</div>
+  </div>
+  <div class="card">
+   <div class="stat-top"><span class="stat-name">Ditangguhkan</span><span class="stat-icon" style="color:var(--red);border-color:#fb718530;background:#fb718514"><svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg></span></div>
+   <div class="stat-value" id="total-suspended">1</div>
+   <div class="stat-foot">Server nonaktif</div>
+  </div>
+ </div>
+
+ <div class="section">
+  <div class="section-head">
+   <div><h3>Kesehatan Infrastruktur</h3><p>Pemantauan penggunaan sumber daya</p></div>
+   <button class="btn" onclick="randomize()">
+    <svg class="svg-ico sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+    Segarkan
+   </button>
+  </div>
+  <div class="monitor-grid">
+   <div class="card"><span class="stat-name">Penggunaan CPU</span><div class="monitor-value" id="cpu">32%</div><div class="bar"><span id="cpu-bar" style="width:32%"></span></div></div>
+   <div class="card"><span class="stat-name">Penggunaan RAM</span><div class="monitor-value" id="ram">48%</div><div class="bar purple"><span id="ram-bar" style="width:48%"></span></div></div>
+   <div class="card"><span class="stat-name">Penggunaan Disk</span><div class="monitor-value" id="disk">27%</div><div class="bar orange"><span id="disk-bar" style="width:27%"></span></div></div>
+  </div>
+ </div>
+
+ <div class="section card">
+  <div class="section-head"><div><h3>Aktivitas Terbaru</h3><p>Catatan tindakan sistem</p></div><button class="btn" onclick="showPage('activity')">Lihat Semua</button></div>
+  <div id="recent-activity"></div>
+ </div>
+</section>
+
+<!-- MONITOR -->
+<section class="page" id="monitor">
+ <div class="section-head">
+  <div><h3>Monitor Sistem</h3><p>Telemetri dan status layanan server.</p></div>
+  <button class="btn primary" onclick="randomize()">
+   <svg class="svg-ico sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+   Segarkan
+  </button>
+ </div>
+ <div class="section monitor-grid">
+  <div class="card"><span class="stat-name">CPU</span><div class="monitor-value" id="cpu2">32%</div><div class="bar"><span id="cpu-bar2" style="width:32%"></span></div></div>
+  <div class="card"><span class="stat-name">RAM</span><div class="monitor-value" id="ram2">48%</div><div class="bar purple"><span id="ram-bar2" style="width:48%"></span></div></div>
+  <div class="card"><span class="stat-name">Disk</span><div class="monitor-value" id="disk2">27%</div><div class="bar orange"><span id="disk-bar2" style="width:27%"></span></div></div>
+ </div>
+ <div class="section card">
+  <h3>Status Layanan</h3>
+  <div class="log"><div class="log-main"><span class="log-dot"></span><div>API Panel<small>Layanan inti panel</small></div></div><span class="status"><span class="status-dot"></span>ONLINE</span></div>
+  <div class="log"><div class="log-main"><span class="log-dot"></span><div>Basis Data<small>MariaDB / MySQL</small></div></div><span class="status"><span class="status-dot"></span>ONLINE</span></div>
+  <div class="log"><div class="log-main"><span class="log-dot"></span><div>Wings<small>Daemon node server</small></div></div><span class="status"><span class="status-dot"></span>ONLINE</span></div>
+ </div>
+</section>
+
+<!-- AKTIVITAS -->
+<section class="page" id="activity">
+ <div class="section-head"><div><h3>Pusat Aktivitas</h3><p>Riwayat tindakan operasional pada panel.</p></div></div>
+ <div class="card" id="activity-list"></div>
+</section>
+
+<!-- SERVER -->
+<section class="page" id="servers">
+ <div class="section-head">
+  <div><h3>Manajer Server</h3><p>Kelola seluruh server terdaftar.</p></div>
+  <div class="search-wrap">
+   <svg class="svg-ico sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+   <input class="search" placeholder="Cari server..." oninput="filterTable(this,'server-table')">
+  </div>
+ </div>
+ <div class="section card table-card"><div class="table-wrap">
+  <table id="server-table">
+   <thead><tr><th>ID</th><th>Server</th><th>Pemilik</th><th>Status</th><th>Node</th><th>Aksi</th></tr></thead>
+   <tbody id="server-rows"></tbody>
+  </table>
+ </div></div>
+</section>
+
+<!-- PENGGUNA -->
+<section class="page" id="users">
+ <div class="section-head">
+  <div><h3>Manajer Pengguna</h3><p>Kelola akun pengguna dan peran akses.</p></div>
+  <div class="search-wrap">
+   <svg class="svg-ico sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+   <input class="search" placeholder="Cari pengguna..." oninput="filterTable(this,'user-table')">
+  </div>
+ </div>
+ <div class="section card table-card"><div class="table-wrap">
+  <table id="user-table">
+   <thead><tr><th>ID</th><th>Nama Pengguna</th><th>Email</th><th>Peran</th><th>Akses</th><th>Aksi</th></tr></thead>
+   <tbody id="user-rows"></tbody>
+  </table>
+ </div></div>
+</section>
+
+<!-- PENGUMUMAN -->
+<section class="page" id="announcements">
+ <div class="section-head"><div><h3>Pusat Pengumuman</h3><p>Kelola pengumuman publik panel.</p></div></div>
+ <div class="card">
+  <div class="form-group"><label>Isi pengumuman</label><textarea id="announcement-message" placeholder="Tulis pengumuman..."></textarea></div>
+  <br>
+  <div class="form-grid">
+   <div class="form-group"><label>Jenis pengumuman</label><select id="announcement-type"><option>Informasi</option><option>Pemeliharaan</option><option>Penting</option></select></div>
+   <div class="form-group"><label>Visibilitas</label><select id="announcement-visible"><option value="yes">Aktif</option><option value="no">Nonaktif</option></select></div>
+  </div>
+  <br>
+  <button class="btn primary" onclick="saveAnnouncement()">
+   <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+   Simpan Pengumuman
+  </button>
+ </div>
+</section>
+
+<!-- KONSOL PEMILIK -->
+<section class="page" id="owner">
+ <div class="section-head"><div><h3>Konsol Pemilik</h3><p>Pusat kontrol khusus pemilik utama.</p></div><span class="status"><span class="status-dot"></span>KHUSUS PEMILIK</span></div>
+ <div class="notice">
+  <svg class="svg-ico sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+  <span>Setiap aksi sensitif pada konsol ini wajib diverifikasi oleh middleware dan policy server.</span>
+ </div>
+ <div class="section grid">
+  <div class="card"><span class="stat-name">Pemilik Utama</span><div class="monitor-value">ID #1</div><span class="status">Akses Penuh</span></div>
+  <div class="card"><span class="stat-name">Batasan Admin</span><div class="monitor-value">Ketat</div><span class="status">Aktif</span></div>
+  <div class="card"><span class="stat-name">Pencatatan Audit</span><div class="monitor-value">Aktif</div><span class="status">Tercatat</span></div>
+  <div class="card"><span class="stat-name">Monitor Keamanan</span><div class="monitor-value">Siap</div><span class="status">Aktif</span></div>
+ </div>
+ <div class="section card">
+  <h3>Aksi Global</h3><br>
+  <div class="btn-group">
+   <button class="btn primary" onclick="ownerAction('backup')">Buat Cadangan</button>
+   <button class="btn" onclick="ownerAction('scan')">Pindai Keamanan</button>
+   <button class="btn" onclick="ownerAction('audit')">Ekspor Log Audit</button>
+   <button class="btn warning" onclick="ownerAction('maintenance')">Mode Pemeliharaan</button>
+  </div>
+ </div>
+</section>
+
+<!-- ANTI-RETAS -->
+<section class="page" id="protection">
+ <div class="section-head"><div><h3>Pusat Anti-Retas</h3><p>Keamanan defensif dan pemantauan akses.</p></div><span class="status"><span class="status-dot"></span>PROTEKSI AKTIF</span></div>
+ <div class="grid">
+  <div class="card"><span class="stat-name">Proteksi CSRF</span><div class="monitor-value">Wajib</div><span class="status">Aktif</span></div>
+  <div class="card"><span class="stat-name">Otorisasi</span><div class="monitor-value">Ketat</div><span class="status">Aktif</span></div>
+  <div class="card"><span class="stat-name">Batas Laju (Rate Limit)</span><div class="monitor-value">Aktif</div><span class="status">Aktif</span></div>
+  <div class="card"><span class="stat-name">Jejak Audit</span><div class="monitor-value">Aktif</div><span class="status">Aktif</span></div>
+ </div>
+ <div class="section card">
+  <h3>Modul Proteksi</h3>
+  <div class="module-row"><div><strong>Pemantau Aktivitas Masuk</strong><small>Mencatat seluruh kejadian autentikasi.</small></div><input class="switch" type="checkbox" checked></div>
+  <div class="module-row"><div><strong>Penjaga Izin (Permission Guard)</strong><small>Otorisasi sisi server untuk setiap permintaan.</small></div><input class="switch" type="checkbox" checked></div>
+  <div class="module-row"><div><strong>Peringatan Aktivitas Mencurigakan</strong><small>Menandai pola akses tidak normal.</small></div><input class="switch" type="checkbox" checked></div>
+  <div class="module-row"><div><strong>Integritas Konfigurasi</strong><small>Mendeteksi perubahan konfigurasi tak terduga.</small></div><input class="switch" type="checkbox" checked></div>
+  <div class="module-row"><div><strong>Keamanan Sesi</strong><small>Kebijakan kedaluwarsa dan pembatalan sesi.</small></div><input class="switch" type="checkbox" checked></div>
+ </div>
+</section>
+
+<!-- KONTROL AKSES -->
+<section class="page" id="permissions">
+ <div class="section-head"><div><h3>Kontrol Akses</h3><p>Kebijakan peran dan hak akses pengguna.</p></div></div>
+ <div class="section card table-card"><div class="table-wrap">
+  <table>
+   <thead><tr><th>Identitas</th><th>Peran</th><th>Semua Server</th><th>Pengaturan Global</th><th>Hapus</th></tr></thead>
+   <tbody>
+    <tr><td>#1</td><td>Pemilik Utama</td><td><span class="status">Ya</span></td><td><span class="status">Ya</span></td><td><span class="status">Ya</span></td></tr>
+    <tr><td>#2</td><td>Admin Terbatas</td><td><span class="status off">Tidak</span></td><td><span class="status off">Tidak</span></td><td><span class="status off">Tidak</span></td></tr>
+    <tr><td>#3+</td><td>Pengguna Terbatas</td><td><span class="status off">Tidak</span></td><td><span class="status off">Tidak</span></td><td><span class="status off">Tidak</span></td></tr>
+   </tbody>
+  </table>
+ </div></div>
+ <div class="section card">
+  <h3>Mekanisme Otorisasi</h3>
+  <div class="log"><div class="log-main"><span class="log-dot"></span><div>Middleware Pemilik Utama<small>Memeriksa ID pengguna terautentikasi di sisi server.</small></div></div></div>
+  <div class="log"><div class="log-main"><span class="log-dot"></span><div>Batasan Kepemilikan Server<small>Membatasi query hanya untuk pemilik server yang sah.</small></div></div></div>
+  <div class="log"><div class="log-main"><span class="log-dot"></span><div>Otorisasi Policy<small>Memverifikasi izin untuk setiap operasi secara terpisah.</small></div></div></div>
+ </div>
+</section>
+
+<!-- AUDIT -->
+<section class="page" id="audit">
+ <div class="section-head">
+  <div><h3>Log Audit</h3><p>Catatan seluruh tindakan operasional sistem.</p></div>
+  <button class="btn" onclick="exportLogs()">
+   <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+   Ekspor JSON
+  </button>
+ </div>
+ <div class="card" id="audit-list"></div>
+</section>
+
+<!-- PENGATURAN -->
+<section class="page" id="settings">
+ <div class="section-head"><div><h3>Pengaturan Sistem</h3><p>Konfigurasi antarmuka dan integrasi panel.</p></div></div>
+ <div class="card">
+  <h3>Konfigurasi RENClouds</h3>
+  <div class="module-row"><div><strong>Dark Liquid Glass</strong><small>Tema antarmuka gelap.</small></div><span class="status"><span class="status-dot"></span>Aktif</span></div>
+  <div class="module-row"><div><strong>Tata Letak Responsif</strong><small>Optimal untuk ponsel dan desktop.</small></div><span class="status"><span class="status-dot"></span>Aktif</span></div>
+  <div class="module-row"><div><strong>Koneksi Backend</strong><small>Integrasi Laravel.</small></div><span class="status"><span class="status-dot"></span>Siap</span></div>
+  <div class="module-row"><div><strong>Integrasi API</strong><small>API Pterodactyl.</small></div><span class="status"><span class="status-dot"></span>Siap</span></div>
+ </div>
+</section>
+
+</main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modal">
+ <div class="modal">
+  <h3 id="modal-title">Konfirmasi tindakan</h3>
+  <p id="modal-text"></p>
+  <div class="modal-actions">
+   <button class="btn" onclick="closeModal()">Batal</button>
+   <button class="btn danger" id="modal-confirm">Konfirmasi</button>
+  </div>
+ </div>
+</div>
+
+<div class="toast" id="toast">
+ <svg class="svg-ico sm" style="color:var(--cyan)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="9 12 11 14 15 10"/></svg>
+ <span id="toast-text"></span>
+</div>
+
+<script>
+const CURRENT_USER={id:1,username:"Pemilik Utama"};
+
+const titles={
+ dashboard:"Dasbor",
+ monitor:"Monitor Sistem",
+ activity:"Pusat Aktivitas",
+ servers:"Manajer Server",
+ users:"Manajer Pengguna",
+ announcements:"Pusat Pengumuman",
+ owner:"Konsol Pemilik",
+ protection:"Pusat Anti-Retas",
+ permissions:"Kontrol Akses",
+ audit:"Log Audit",
+ settings:"Pengaturan"
+};
+
+let servers=[
+ {id:1001,name:"web-production",owner:"rendzz",status:"Aktif",node:"SGP-01"},
+ {id:1002,name:"bot-telegram",owner:"client01",status:"Aktif",node:"SGP-02"},
+ {id:1003,name:"testing-node",owner:"client02",status:"Menginstal",node:"SGP-01"},
+ {id:1004,name:"backup-service",owner:"client03",status:"Ditangguhkan",node:"SGP-03"}
+];
+
+let users=[
+ {id:1,name:"Pemilik Utama",email:"owner@rendzzclouds.my.id",role:"Pemilik Utama"},
+ {id:2,name:"admin02",email:"admin02@rendzzclouds.my.id",role:"Admin"},
+ {id:3,name:"client01",email:"client01@rendzzclouds.my.id",role:"Pengguna"}
+];
+
+let logs=[];
+let pendingAction=null;
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function logEvent(action,detail){
+ const item={
+  action,detail,
+  time:new Date().toLocaleString("id-ID")
+ };
+ logs.unshift(item);
+ renderLogs();
+}
+
+function toast(message){
+ const el=document.getElementById("toast");
+ document.getElementById("toast-text").textContent=message;
+ el.classList.add("show");
+ clearTimeout(window._toastTimer);
+ window._toastTimer=setTimeout(()=>el.classList.remove("show"),2600);
+}
+
+function showPage(id){
+ if(!titles[id])return;
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.querySelectorAll(".nav button[data-page]").forEach(b=>{
+  b.classList.toggle("active",b.dataset.page===id);
+ });
+ document.getElementById(id).classList.add("active");
+ document.getElementById("page-title").textContent=titles[id];
+ document.getElementById("sidebar").classList.remove("open");
+}
+
+document.querySelectorAll(".nav button[data-page]").forEach(btn=>{
+ btn.addEventListener("click",()=>showPage(btn.dataset.page));
+});
+
+document.getElementById("menu").addEventListener("click",()=>{
+ document.getElementById("sidebar").classList.toggle("open");
+});
+
+function applyRoleUI(user){
+ const isOwner=Number(user.id)===1;
+ document.querySelectorAll(".owner-only").forEach(el=>{
+  el.style.display=isOwner?"flex":"none";
+ });
+ document.getElementById("avatar").textContent=isOwner?"PM":"PG";
+}
+applyRoleUI(CURRENT_USER);
+
+function randomize(){
+ const values={
+  cpu:Math.floor(Math.random()*60)+10,
+  ram:Math.floor(Math.random()*45)+30,
+  disk:Math.floor(Math.random()*30)+20
+ };
+ Object.entries(values).forEach(([key,val])=>{
+  [key,key+"2"].forEach(id=>{
+   const el=document.getElementById(id);
+   if(el)el.textContent=val+"%";
+  });
+  [key+"-bar",key+"-bar2"].forEach(id=>{
+   const el=document.getElementById(id);
+   if(el)el.style.width=val+"%";
+  });
+ });
+ toast("Data monitor diperbarui.");
+}
+
+function filterTable(input,id){
+ const q=input.value.toLowerCase();
+ document.querySelectorAll("#"+id+" tbody tr").forEach(row=>{
+  row.style.display=row.textContent.toLowerCase().includes(q)?"":"none";
+ });
+}
+
+function statusBadge(status){
+ if(status==="Aktif")return '<span class="status"><span class="status-dot"></span>Aktif</span>';
+ if(status==="Ditangguhkan")return '<span class="status off"><span class="status-dot"></span>Ditangguhkan</span>';
+ if(status==="Menginstal")return '<span class="status warn"><span class="status-dot"></span>Menginstal</span>';
+ return '<span class="status blue"><span class="status-dot"></span>'+escapeHTML(status)+'</span>';
+}
+
+function renderServers(){
+ const body=document.getElementById("server-rows");
+ body.innerHTML=servers.map(s=>`
+ <tr>
+  <td>#${s.id}</td>
+  <td>${escapeHTML(s.name)}</td>
+  <td>${escapeHTML(s.owner)}</td>
+  <td>${statusBadge(s.status)}</td>
+  <td>${escapeHTML(s.node)}</td>
+  <td><div class="actions">
+   <button class="btn" onclick="serverAction(${s.id},'detail')">Lihat</button>
+   <button class="btn warning" onclick="serverAction(${s.id},'toggle')">${s.status==="Ditangguhkan"?"Aktifkan":"Tangguhkan"}</button>
+   <button class="btn danger" onclick="serverAction(${s.id},'delete')">Hapus</button>
+  </div></td>
+ </tr>`).join("");
+ updateStats();
+}
+
+function serverAction(id,action){
+ const server=servers.find(s=>s.id===id);
+ if(!server)return;
+ if(action==="detail"){
+  alert("DETAIL SERVER\n\nID: "+server.id+"\nNama: "+server.name+"\nPemilik: "+server.owner+"\nStatus: "+server.status+"\nNode: "+server.node);
+  logEvent("Melihat server","Server #"+id);
+  return;
+ }
+ if(action==="toggle"){
+  if(server.status==="Menginstal"){
+   toast("Server yang sedang menginstal tidak dapat ditangguhkan.");
+   return;
+  }
+  const next=server.status==="Ditangguhkan"?"Aktif":"Ditangguhkan";
+  openConfirm("Ubah status server","Ubah status "+server.name+" menjadi "+next+"?",()=>{
+   server.status=next;
+   logEvent("Status server diubah",server.name+" -> "+next);
+   renderServers();
+   toast("Status server diperbarui.");
+  });
+  return;
+ }
+ if(action==="delete"){
+  openConfirm("Hapus server","Hapus server "+server.name+"?",()=>{
+   servers=servers.filter(s=>s.id!==id);
+   logEvent("Server dihapus",server.name);
+   renderServers();
+   toast("Server berhasil dihapus.");
+  });
+ }
+}
+
+function renderUsers(){
+ document.getElementById("user-rows").innerHTML=users.map(u=>`
+ <tr>
+  <td>#${u.id}</td><td>${escapeHTML(u.name)}</td>
+  <td>${escapeHTML(u.email)}</td><td>${escapeHTML(u.role)}</td>
+  <td>${u.id===1?'<span class="status"><span class="status-dot"></span>Dilindungi</span>':'<span class="status blue"><span class="status-dot"></span>Standar</span>'}</td>
+  <td><div class="actions">
+   <button class="btn" onclick="userAction(${u.id},'view')">Lihat</button>
+   <button class="btn warning" ${u.id===1?"disabled":""} onclick="userAction(${u.id},'role')">Peran</button>
+   <button class="btn danger" ${u.id===1?"disabled":""} onclick="userAction(${u.id},'delete')">Hapus</button>
+  </div></td>
+ </tr>`).join("");
+ updateStats();
+}
+
+function userAction(id,action){
+ const user=users.find(u=>u.id===id);
+ if(!user)return;
+ if(user.id===1){
+  toast("Proteksi Pemilik Utama aktif.");
+  return;
+ }
+ if(action==="view"){
+  alert("DETAIL PENGGUNA\n"+user.name+"\n"+user.email+"\n"+user.role);
+  logEvent("Melihat pengguna","Pengguna #"+id);
+ }
+ if(action==="role"){
+  openConfirm("Ubah peran pengguna","Ubah peran "+user.name+" menjadi Pengguna Terbatas?",()=>{
+   user.role="Pengguna Terbatas";
+   logEvent("Peran pengguna diubah",user.name);
+   renderUsers();
+   toast("Peran pengguna diperbarui.");
+  });
+ }
+ if(action==="delete"){
+  openConfirm("Hapus pengguna","Hapus pengguna "+user.name+"?",()=>{
+   users=users.filter(u=>u.id!==id);
+   logEvent("Pengguna dihapus",user.name);
+   renderUsers();
+   toast("Pengguna berhasil dihapus.");
+  });
+ }
+}
+
+function updateStats(){
+ document.getElementById("total-users").textContent=users.length;
+ document.getElementById("total-servers").textContent=servers.length;
+ document.getElementById("total-suspended").textContent=servers.filter(s=>s.status==="Ditangguhkan").length;
+}
+
+function openConfirm(title,message,callback){
+ document.getElementById("modal-title").textContent=title;
+ document.getElementById("modal-text").textContent=message;
+ pendingAction=callback;
+ document.getElementById("modal").classList.add("show");
+ document.getElementById("modal-confirm").onclick=()=>{
+  const action=pendingAction;
+  closeModal();
+  if(action)action();
+ };
+}
+function closeModal(){
+ document.getElementById("modal").classList.remove("show");
+ pendingAction=null;
+}
+
+function ownerAction(action){
+ const labels={
+  backup:"Buat cadangan sistem",
+  scan:"Jalankan pemindaian keamanan",
+  audit:"Ekspor log audit",
+  maintenance:"Alihkan mode pemeliharaan"
+ };
+ openConfirm("Aksi pemilik",labels[action]+"?",()=>{
+  logEvent("Aksi pemilik",labels[action]);
+  toast("Permintaan diproses.");
+  if(action==="audit")exportLogs();
+ });
+}
+
+function saveAnnouncement(){
+ const message=document.getElementById("announcement-message").value.trim();
+ if(!message){toast("Pengumuman tidak boleh kosong.");return;}
+ const type=document.getElementById("announcement-type").value;
+ const visible=document.getElementById("announcement-visible").value;
+ logEvent("Pengumuman disimpan",type+" / "+(visible==="yes"?"Aktif":"Nonaktif"));
+ toast("Pengumuman berhasil disimpan.");
+}
+
+function renderLogs(){
+ const html=logs.length?logs.map(l=>`
+ <div class="log"><div class="log-main"><span class="log-dot"></span>
+ <div>${escapeHTML(l.action)} — ${escapeHTML(l.detail)}
+ <small>${escapeHTML(l.time)}</small></div></div></div>`).join("")
+ :'<div class="empty">Belum ada aktivitas yang tercatat.</div>';
+
+ document.getElementById("audit-list").innerHTML=html;
+ document.getElementById("activity-list").innerHTML=html;
+ document.getElementById("recent-activity").innerHTML=logs.slice(0,3).map(l=>`
+ <div class="log"><div class="log-main"><span class="log-dot"></span>
+ <div>${escapeHTML(l.action)}<small>${escapeHTML(l.detail)} · ${escapeHTML(l.time)}</small></div></div></div>`).join("")||'<div class="empty">Belum ada aktivitas.</div>';
+}
+
+function exportLogs(){
+ const data=JSON.stringify(logs,null,2);
+ const blob=new Blob([data],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="renclouds-audit.json";
+ a.click();URL.revokeObjectURL(url);
+ toast("Log audit berhasil diekspor.");
+}
+
+renderServers();
+renderUsers();
+renderLogs();
+logEvent("RENClouds V4.2 aktif","Sistem siap digunakan");
+</script>
+</body>
+</html>
